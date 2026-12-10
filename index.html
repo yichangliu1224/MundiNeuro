@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI</title>
+  <meta name="description"
+        content="MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli. Includes MundiNeuro dataset, MundiFlow framework, and MundiBench benchmark.">
+  <meta name="keywords"
+        content="MundiNeuro, MundiFlow, MundiBench, EEG, fMRI, Audiovisual Brain Decoding, Multimodal Neural Decoding, Brain-Conditioned Video Generation">
+
+  <!-- Fonts & Icons (CineBrain / Nerfies academic styling) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700;800&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS (Inspired by CineBrain & EEG-Graspbot academic pages)
+       Edit colors or fonts here to customize the entire site at once.
+       ========================================================================= */
+    :root {
+      --ink: #17202a;
+      --ink-secondary: #2c3a47;
+      --muted: #5a6a7a;
+      --line: #dce5ec;
+      --line-soft: rgba(23, 32, 42, 0.08);
+      --soft: #f6f9fb;
+      --panel: #ffffff;
+      --blue: #2166a5;
+      --blue-dark: #174f80;
+      --teal: #148a8a;
+      --warm: #b4662b;
+      --purple: #6355a4;
+      --shadow-sm: 0 6px 18px rgba(36, 56, 78, 0.06);
+      --shadow-md: 0 16px 38px rgba(36, 56, 78, 0.10);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --max-width: 1080px;
+      --max-text: 880px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #f8fbfd 0%, #ffffff 34rem), #ffffff;
+      color: var(--ink);
+      font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.72;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+      transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    a:hover {
+      color: var(--blue-dark);
+    }
+
+    /* =========================================================================
+       STICKY NAVBAR
+       ========================================================================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-soft);
+      box-shadow: 0 8px 26px rgba(36, 56, 78, 0.05);
+    }
+
+    .navbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--ink);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+
+    .wordmark:hover {
+      color: var(--blue);
+    }
+
+    .wordmark-icon {
+      width: 2rem;
+      height: 2rem;
+      flex-shrink: 0;
+    }
+
+    .nav-home-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-home-link:hover {
+      background: var(--soft);
+      color: var(--blue);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-links a {
+      padding: 0.45rem 0.78rem;
+      border-radius: 999px;
+      color: var(--muted);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+      background: rgba(33, 102, 165, 0.06);
+    }
+
+    .nav-burger {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      width: 2.3rem;
+      height: 2.3rem;
+      cursor: pointer;
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    /* =========================================================================
+       LAYOUT CONTAINERS & HERO
+       ========================================================================= */
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .container-narrow {
+      max-width: var(--max-text);
+      margin: 0 auto;
+    }
+
+    .publication-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 4.25rem 0 2.5rem;
+      text-align: center;
+    }
+
+    .publication-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(33, 102, 165, 0.12), transparent 28rem),
+        radial-gradient(circle at 86% 10%, rgba(20, 138, 138, 0.10), transparent 24rem),
+        radial-gradient(circle at 50% 90%, rgba(180, 102, 43, 0.05), transparent 26rem);
+    }
+
+    .publication-header {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .venue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: linear-gradient(90deg, rgba(33, 102, 165, 0.11), rgba(20, 138, 138, 0.10), rgba(180, 102, 43, 0.11));
+      border: 1px solid rgba(33, 102, 165, 0.18);
+      border-radius: 999px;
+      color: var(--blue-dark);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.48rem 1.05rem;
+      line-height: 1.25;
+    }
+
+    .publication-title {
+      margin: 1.15rem auto 1.1rem;
+      color: var(--ink);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: clamp(1.95rem, 4.1vw, 3.15rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+    }
+
+    .publication-title .title-brand {
+      background: linear-gradient(105deg, var(--blue) 0%, var(--teal) 55%, var(--warm) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .publication-authors {
+      color: var(--muted);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin-top: 0.4rem;
+    }
+
+    .publication-authors a {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .publication-authors a:hover {
+      text-decoration: underline;
+    }
+
+    .author-block {
+      display: inline-block;
+      margin: 0 0.25rem;
+    }
+
+    .publication-affiliations {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-top: 0.35rem;
+    }
+
+    /* Action Buttons: arXiv, Data, Code */
+    .publication-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 1.55rem;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-width: 7.5rem;
+      padding: 0.64rem 1.28rem;
+      border-radius: 999px;
+      background: var(--ink);
+      border: 1px solid rgba(23, 32, 42, 0.92);
+      color: #ffffff;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(23, 32, 42, 0.14);
+      cursor: pointer;
+    }
+
+    .cta-button:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(33, 102, 165, 0.22);
+    }
+
+    .cta-button .icon {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .cta-button.is-placeholder {
+      position: relative;
+    }
+
+    .cta-note {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       KEY METRICS STRIP
+       ========================================================================= */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin: 0 auto 2rem;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-value {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--blue-dark);
+    }
+
+    .stat-card:nth-child(2) .stat-value { color: var(--teal); }
+    .stat-card:nth-child(3) .stat-value { color: var(--purple); }
+    .stat-card:nth-child(4) .stat-value { color: var(--warm); }
+
+    .stat-label {
+      margin-top: 0.25rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .stat-sub {
+      margin-top: 0.12rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       TEASER & MEDIA FIGURES
+       ========================================================================= */
+    .teaser-section {
+      padding: 0 0 3.2rem;
+    }
+
+    .media-figure {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .media-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+      background: #ffffff;
+    }
+
+    .figure-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.95rem;
+      background: #fafcfd;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .figure-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-link:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(33, 102, 165, 0.04);
+    }
+
+    .figure-caption {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.72;
+      margin: 0.95rem auto 0;
+      max-width: 960px;
+      text-align: left;
+    }
+
+    .figure-caption strong, .figure-caption b {
+      color: var(--ink);
+    }
+
+    /* =========================================================================
+       SECTIONS & HEADINGS
+       ========================================================================= */
+    .paper-section {
+      padding: 3.6rem 0;
+    }
+
+    .paper-section.alt-bg {
+      background: var(--soft);
+      border-top: 1px solid rgba(220, 229, 236, 0.7);
+      border-bottom: 1px solid rgba(220, 229, 236, 0.7);
+    }
+
+    .section-title {
+      margin: 0 0 1.65rem;
+      text-align: center;
+      color: var(--ink);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .section-title::after {
+      content: "";
+      display: block;
+      width: 4.25rem;
+      height: 3px;
+      margin: 0.7rem auto 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--teal), var(--warm));
+    }
+
+    .section-subtitle {
+      margin: 2.1rem 0 0.9rem;
+      color: var(--ink);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+    }
+
+    .section-lead {
+      max-width: var(--max-text);
+      margin: 0 auto 1.6rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .prose {
+      max-width: var(--max-text);
+      margin: 0 auto;
+      font-size: 1.03rem;
+      line-height: 1.82;
+      color: var(--ink);
+      text-align: justify;
+    }
+
+    .prose p {
+      margin: 0 0 1rem;
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Contributions 4-Card Grid */
+    .contrib-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      max-width: var(--max-text);
+      margin: 1.8rem auto 0;
+    }
+
+    .contrib-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .contrib-card h3 {
+      margin: 0 0 0.4rem;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .contrib-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.62;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       TABS (For Dataset Details, Demo Datasets, & Qualitative Figures)
+       ========================================================================= */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .tab-btn {
+      padding: 0.52rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--muted);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(33, 102, 165, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 220ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       DATASET SCALE SVG CHART & ACADEMIC TABLES
+       ========================================================================= */
+    .chart-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.35rem 1rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .chart-title {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 3px;
+      margin-right: 0.3rem;
+      vertical-align: -1px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: center;
+      min-width: 680px;
+    }
+
+    table.academic-table thead th {
+      background: #f1f6fa;
+      color: var(--ink);
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-weight: 700;
+      padding: 0.62rem 0.55rem;
+      border-bottom: 2px solid var(--line);
+      border-right: 1px solid rgba(220, 229, 236, 0.65);
+      white-space: nowrap;
+    }
+
+    table.academic-table thead th:last-child,
+    table.academic-table tbody td:last-child {
+      border-right: none;
+    }
+
+    table.academic-table thead tr:first-child th {
+      border-bottom: 1px solid var(--line);
+    }
+
+    table.academic-table tbody td {
+      padding: 0.54rem 0.55rem;
+      border-bottom: 1px solid rgba(220, 229, 236, 0.75);
+      border-right: 1px solid rgba(220, 229, 236, 0.45);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    table.academic-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.academic-table tbody td.left-cell {
+      text-align: left;
+      padding-left: 0.85rem;
+      font-weight: 500;
+    }
+
+    table.academic-table tbody tr.group-sep td {
+      border-top: 1.5px solid #c6d4e1;
+    }
+
+    table.academic-table tbody tr.highlight-row {
+      background: rgba(33, 102, 165, 0.065);
+    }
+
+    table.academic-table tbody tr.highlight-row td {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .check-yes {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .check-no {
+      color: #b91c1c;
+      opacity: 0.72;
+    }
+
+    .best {
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .second {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .table-note {
+      margin: 0.75rem 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* =========================================================================
+       FRAMEWORK TWO-COLUMN MODULE CARDS
+       ========================================================================= */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15rem;
+      margin-top: 1.5rem;
+    }
+
+    .module-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.3rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .module-badge {
+      display: inline-block;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      background: rgba(33, 102, 165, 0.10);
+      color: var(--blue-dark);
+      margin-bottom: 0.55rem;
+    }
+
+    .module-card:nth-child(2) .module-badge {
+      background: rgba(20, 138, 138, 0.11);
+      color: #0e6b6b;
+    }
+
+    .module-card h3 {
+      margin: 0 0 0.5rem;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .module-card p {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.68;
+      color: var(--muted);
+    }
+
+    /* =========================================================================
+       INTERACTIVE AUDIOVISUAL DEMO CARDS (Supplementary_Demo MP4s)
+       ========================================================================= */
+    .demo-banner {
+      max-width: var(--max-text);
+      margin: 0 auto 1.45rem;
+      padding: 0.8rem 1.1rem;
+      border-radius: var(--radius-sm);
+      background: rgba(33, 102, 165, 0.06);
+      border: 1px solid rgba(33, 102, 165, 0.16);
+      color: var(--ink-secondary);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .demo-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .demo-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.72rem 1rem;
+      background: #fafcfd;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .demo-clip-title {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .demo-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(20, 138, 138, 0.11);
+      color: #0e6b6b;
+    }
+
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: #ffffff;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sync-btn:hover {
+      background: var(--blue-dark);
+      border-color: var(--blue-dark);
+    }
+
+    .audio-switch {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .audio-switch button {
+      border: none;
+      background: transparent;
+      padding: 0.28rem 0.56rem;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .audio-switch button.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .video-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      padding: 0.85rem;
+    }
+
+    .video-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .video-slot-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      padding: 0 0.1rem;
+    }
+
+    .video-slot-label .badge-gt {
+      color: var(--muted);
+    }
+
+    .video-slot-label .badge-pred {
+      color: var(--blue);
+    }
+
+    .audio-indicator {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--teal);
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    .video-slot.audio-active .audio-indicator {
+      opacity: 1;
+    }
+
+    .video-slot video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      display: block;
+      object-fit: contain;
+    }
+
+    /* =========================================================================
+       BIBTEX BLOCK
+       ========================================================================= */
+    .bibtex-box {
+      position: relative;
+      max-width: var(--max-text);
+      margin: 0 auto;
+    }
+
+    .bibtex-box pre {
+      margin: 0;
+      background: #111827;
+      border-radius: var(--radius-md);
+      box-shadow: 0 16px 34px rgba(17, 24, 39, 0.14);
+      color: #edf2f7;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      padding: 1.4rem 1.55rem;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       FOOTER
+       ========================================================================= */
+    .footer {
+      background: #f2f6f8;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      padding: 2.75rem 1.5rem;
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    .footer-icons {
+      display: flex;
+      justify-content: center;
+      gap: 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-icons a {
+      color: var(--ink);
+      font-size: 1.35rem;
+    }
+
+    .footer-icons a:hover {
+      color: var(--blue);
+    }
+
+    .footer p {
+      max-width: 720px;
+      margin: 0.45rem auto;
+      line-height: 1.65;
+    }
+
+    /* =========================================================================
+       LIGHTBOX MODAL & TOAST
+       ========================================================================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 94vw;
+      max-height: 90vh;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .lightbox-content img {
+      max-width: 90vw;
+      max-height: 80vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -0.9rem;
+      right: -0.9rem;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 999px;
+      border: none;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .lightbox-caption {
+      margin-top: 0.55rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 0.65rem 1.2rem;
+      border-radius: 999px;
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .demo-grid,
+      .module-grid,
+      .contrib-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .navbar-inner {
+        flex-wrap: wrap;
+      }
+      .nav-burger {
+        display: inline-flex;
+      }
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.4rem 0 0.85rem;
+        border-top: 1px solid var(--line-soft);
+      }
+      .nav-links.open {
+        display: flex;
+      }
+      .publication-hero {
+        padding: 2.75rem 0 1.8rem;
+      }
+      .publication-links {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .cta-button {
+        width: 100%;
+      }
+      .paper-section {
+        padding: 2.6rem 0;
+      }
+      .prose {
+        text-align: left;
+      }
+      .video-pair {
+        grid-template-columns: 1fr;
+      }
+      .figure-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       STICKY NAVIGATION BAR
+       ======================================================================= -->
+  <nav class="navbar" role="navigation" aria-label="main navigation">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <a class="wordmark" href="#">
+          <!-- Custom Inline SVG Icon (Brain + Audiovisual Wave) -->
+          <svg class="wordmark-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="url(#mundiGrad)"/>
+            <path d="M13.5 14.5C13.5 11.8 15.7 10 18.2 10C19.3 10 20 10.6 20 11.4V28.6C20 29.4 19.3 30 18.2 30C15.9 30 14.2 28.5 13.8 26.5C11.6 26.1 10 24.3 10 22C10 20.5 10.8 19.2 12 18.4C11.3 17.4 11.1 16.1 11.6 15C12.1 14.1 12.8 14.5 13.5 14.5Z" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23.5 20H25.2L26.8 14.5L29 25.5L30.8 18.2L32 20H33.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="mundiGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2166A5"/>
+                <stop offset="0.6" stop-color="#148A8A"/>
+                <stop offset="1" stop-color="#B4662B"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span>MundiNeuro</span>
+        </a>
+        <!-- TODO: Update homepage link if hosting under another GitHub account -->
+        <a class="nav-home-link" href="https://yichangliu1224.github.io/" title="Author Homepage" target="_blank" rel="noopener">
+          <i class="fas fa-home"></i>
+        </a>
+      </div>
+
+      <button class="nav-burger" id="navBurger" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#abstract">Abstract</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#framework">Framework</a>
+        <a href="#demos">Demos</a>
+        <a href="#results">Results</a>
+        <a href="#BibTeX">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =======================================================================
+       HERO HEADER (Title, Authors, arXiv / Data / Code Links)
+       ======================================================================= -->
+  <header class="publication-hero">
+    <div class="container">
+      <div class="publication-header">
+
+        <!-- TODO: Replace with conference badge once published (e.g., AAAI 2027) -->
+        <div class="venue-badge">
+          <i class="fas fa-brain"></i>
+          <span>Open-Domain Audiovisual Brain Decoding &middot; Synchronous EEG-fMRI</span>
+        </div>
+
+        <h1 class="publication-title">
+          <span class="title-brand">MundiNeuro</span>: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli
+        </h1>
+
+        <!-- ===================================================================
+             AUTHORS & AFFILIATIONS
+             Currently set to Anonymous Submission (matching OpenReview PDF).
+             When ready to de-anonymize, replace the block below with your authors.
+             =================================================================== -->
+        <div class="publication-authors">
+          <span class="author-block">Anonymous Submission</span>
+          <!-- Example author template (uncomment & edit when ready):
+          <span class="author-block"><a href="https://yichangliu1224.github.io/" target="_blank" rel="noopener">Yichang Liu</a><sup>1</sup>,</span>
+          <span class="author-block"><a href="#">Author Two</a><sup>1</sup>,</span>
+          <span class="author-block"><a href="#">Author Three</a><sup>1,2,&dagger;</sup></span>
+          -->
+        </div>
+        <!-- Example affiliation template (uncomment & edit when ready):
+        <div class="publication-affiliations">
+          <span class="author-block"><sup>1</sup>Fudan University</span> &nbsp;&middot;&nbsp;
+          <span class="author-block"><sup>2</sup>Shanghai Innovation Institute</span>
+        </div>
+        -->
+
+        <!-- ===================================================================
+             THREE ACTION BUTTONS: arXiv, Data, Code
+             Currently links are intentionally left empty (href="").
+             Simply paste your URLs inside href="..." when released!
+             =================================================================== -->
+        <div class="publication-links">
+          <!-- TODO: Insert arXiv link in href="" -->
+          <a href=""
+             class="cta-button is-placeholder"
+             data-link-name="arXiv"
+             target="_blank" rel="noopener">
+            <span class="icon"><i class="ai ai-arxiv"></i></span>
+            <span>arXiv</span>
+          </a>
+
+          <!-- TODO: Insert Dataset link (e.g., Hugging Face / OpenNeuro) in href="" -->
+          <a href=""
+             class="cta-button is-placeholder"
+             data-link-name="Data"
+             target="_blank" rel="noopener">
+            <span class="icon"><i class="fas fa-database"></i></span>
+            <span>Data</span>
+          </a>
+
+          <!-- TODO: Insert GitHub Code repository link in href="" -->
+          <a href=""
+             class="cta-button is-placeholder"
+             data-link-name="Code"
+             target="_blank" rel="noopener">
+            <span class="icon"><i class="fab fa-github"></i></span>
+            <span>Code</span>
+          </a>
+        </div>
+        <div class="cta-note">Dataset, checkpoints, and code links will be updated upon release.</div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       KEY STATS + TEASER FIGURE (Original teaser.pdf)
+       ======================================================================= -->
+  <section class="teaser-section">
+    <div class="container">
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-value">7,200</div>
+          <div class="stat-label">Open-Domain Clips</div>
+          <div class="stat-sub">Independent 4.0s audiovisual stimuli</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">48 Hours</div>
+          <div class="stat-label">Synchronized Recording</div>
+          <div class="stat-sub">6 participants &times; 8h effective viewing</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">43.2K</div>
+          <div class="stat-label">Clip-Level EEG Trials</div>
+          <div class="stat-sub">64-ch MRI-compatible EGI @ 1,000 Hz</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">216K</div>
+          <div class="stat-label">Aligned fMRI Volumes</div>
+          <div class="stat-sub">3T MRI, TR = 0.8s, 18,893 cortical ROIs</div>
+        </div>
+      </div>
+
+      <figure class="media-figure">
+        <img src="./assets/figures/teaser.png"
+             alt="Overview of MundiNeuro dataset and synchronized audiovisual brain decoding"
+             data-zoom-caption="Figure 1: Overview of the MundiNeuro Dataset and Joint Audiovisual Brain Decoding.">
+        <div class="figure-toolbar">
+          <span><strong>Figure 1</strong> &middot; Rendered directly from original source PDF</span>
+          <div class="figure-toolbar-actions">
+            <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/teaser.png" data-caption="Figure 1: Overview of MundiNeuro Dataset">
+              <i class="fas fa-magnifying-glass-plus"></i> Zoom
+            </button>
+            <a class="pill-link" href="./assets/pdfs/teaser.pdf" target="_blank" rel="noopener">
+              <i class="fas fa-file-pdf"></i> Original PDF
+            </a>
+          </div>
+        </div>
+      </figure>
+      <p class="figure-caption">
+        <strong>Overview of MundiNeuro Dataset.</strong> Built for open-domain audiovisual perception, MundiNeuro provides 7.2K independent four-second clips with synchronized 3T fMRI and 64-channel EGI EEG recordings, including 216K clip-aligned fMRI volumes and 43.2K clip-level EEG trials. Unlike prior unimodal (visual-only or audio-only) paradigms, MundiNeuro enables joint visual-auditory brain decoding from multimodal, non-invasive neural signals.
+      </p>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       ABSTRACT & KEY CONTRIBUTIONS
+       ======================================================================= -->
+  <section class="paper-section alt-bg" id="abstract">
+    <div class="container">
+      <h2 class="section-title">Abstract</h2>
+      <div class="prose">
+        <p>
+          Human perception integrates complementary information from multiple sensory modalities, particularly vision and audition, to construct coherent representations of the real world. Brain decoding offers a powerful means of investigating how such perceptual experiences are represented in neural activity; however, existing approaches primarily reconstruct individual sensory modalities in isolation, limiting the study of integrated audiovisual perception under naturalistic conditions. A major challenge toward joint audiovisual brain decoding is the lack of large-scale neural datasets capturing diverse and naturalistic audiovisual experiences.
+        </p>
+        <p>
+          To address this challenge, we introduce <strong>MundiNeuro</strong>, a large-scale open-domain audiovisual brain dataset collected with synchronized EEG and fMRI recordings. MundiNeuro contains 7,200 independent four-second audiovisual clips presented to six participants, resulting in 43,200 clip-level EEG trials and 216,000 clip-aligned fMRI volumes. Based on MundiNeuro, we formulate the <strong>joint audiovisual brain decoding</strong> task and propose <strong>MundiFlow</strong>, a brain-conditioned pose-aware reconstruction framework that integrates complementary temporal and spatial information from EEG and fMRI for audiovisual reconstruction. MundiFlow aligns neural representations with audiovisual semantic representations in a shared latent space and introduces a motion-aware generation strategy to better capture dynamic visual experiences. Furthermore, we establish <strong>MundiBench</strong>, a unified benchmark for evaluating visual reconstruction, auditory reconstruction, and audiovisual synchronization. Experiments demonstrate that MundiFlow achieves strong performance across multiple evaluation dimensions, advancing multimodal brain decoding toward naturalistic perceptual experiences. We will release our dataset and models.
+        </p>
+      </div>
+
+      <div class="contrib-grid">
+        <div class="contrib-card">
+          <h3><i class="fas fa-layer-group"></i> MundiNeuro Dataset</h3>
+          <p>Large-scale open-domain audiovisual multimodal brain dataset with 7,200 independent 4s clips from AVSET-10M, AVSET-700K, and SpeakerVid-5M across 6 participants (48 participant-hours of synchronous EEG-fMRI).</p>
+        </div>
+        <div class="contrib-card">
+          <h3><i class="fas fa-wave-square"></i> Joint Audiovisual Decoding Task</h3>
+          <p>Formulates the problem of jointly reconstructing temporally synchronized video and audio perceptual streams from complementary spatial (fMRI) and temporal (EEG) brain activity.</p>
+        </div>
+        <div class="contrib-card">
+          <h3><i class="fas fa-diagram-project"></i> MundiFlow Framework</h3>
+          <p>Motion-aware brain-conditioned audiovisual diffusion model combining modality-specific EEG/fMRI Transformers, ImageBind semantic alignment, and pose-guided OVI Twin-DiT decoding.</p>
+        </div>
+        <div class="contrib-card">
+          <h3><i class="fas fa-chart-bar"></i> MundiBench Benchmark</h3>
+          <p>Unified evaluation suite covering video-level (2-way, 50-way, CTC, SSIM), audio-level (LSD, Mel-SSIM, RMSE), and audiovisual synchronization metrics (A-V Align, LSE-D).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MUNDINEURO DATASET CURATION, SCALE COMPARISON & PROTOCOL
+       ======================================================================= -->
+  <section class="paper-section" id="dataset">
+    <div class="container">
+      <h2 class="section-title">MundiNeuro Dataset &amp; Acquisition</h2>
+      <p class="section-lead">
+        Designed around <strong>Open-Domain Diversity</strong>, <strong>Spatiotemporal Fidelity</strong>, and <strong>Task Versatility</strong>, MundiNeuro provides the largest stimulus scale and longest per-participant duration among dynamic brain-stimulus datasets.
+      </p>
+
+      <!-- Clean Vector SVG Comparison Chart (Built directly from Table S1 data) -->
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div class="chart-title">Dataset Scale Comparison (Duration per Participant &amp; Unique Video Clips)</div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#8ecae6;"></span>Stimulus Duration / Participant (h)</span>
+            <span><span class="legend-dot" style="background:#2166a5;"></span>Unique Stimulus Clips</span>
+          </div>
+        </div>
+        <svg viewBox="0 0 960 280" width="100%" role="img" aria-label="Bar chart comparing dynamic brain-stimulus datasets by duration and clip count" style="display:block; max-height:290px;">
+          <!-- Horizontal Gridlines -->
+          <g stroke="#e6eef4" stroke-width="1">
+            <line x1="72" y1="30" x2="888" y2="30"/>
+            <line x1="72" y1="80" x2="888" y2="80"/>
+            <line x1="72" y1="130" x2="888" y2="130"/>
+            <line x1="72" y1="180" x2="888" y2="180"/>
+            <line x1="72" y1="230" x2="888" y2="230" stroke="#b9c8d6" stroke-width="1.4"/>
+          </g>
+          <!-- Left Y-Axis (Duration: 0 to 8h) -->
+          <g fill="#5a6a7a" font-family="'Google Sans', 'Noto Sans', sans-serif" font-size="11.5" text-anchor="end">
+            <text x="62" y="34">8 h</text>
+            <text x="62" y="84">6 h</text>
+            <text x="62" y="134">4 h</text>
+            <text x="62" y="184">2 h</text>
+            <text x="62" y="234">0 h</text>
+          </g>
+          <!-- Right Y-Axis (Clips: 0 to 8000) -->
+          <g fill="#2166a5" font-family="'Google Sans', 'Noto Sans', sans-serif" font-size="11.5" text-anchor="start">
+            <text x="898" y="34">8,000</text>
+            <text x="898" y="84">6,000</text>
+            <text x="898" y="134">4,000</text>
+            <text x="898" y="184">2,000</text>
+            <text x="898" y="234">0</text>
+          </g>
+
+          <!-- Highlight column background for MundiNeuro -->
+          <rect x="752" y="20" width="128" height="210" rx="8" fill="rgba(33,102,165,0.06)"/>
+
+          <!-- Bars (yBase = 230, height = 200 -> 25px per hour, 25px per 1000 clips) -->
+          <!-- 1. SEED-DV: 0.78h (19.5px), 1400 clips (35px) -->
+          <rect x="100" y="210.5" width="38" height="19.5" rx="4" fill="#8ecae6"/>
+          <rect x="142" y="195" width="38" height="35" rx="4" fill="#2166a5"/>
+          <text x="119" y="205" text-anchor="middle" font-size="10.5" fill="#4b5c6b" font-family="'Noto Sans', sans-serif">0.78h</text>
+          <text x="161" y="189" text-anchor="middle" font-size="10.5" fill="#174f80" font-weight="600" font-family="'Noto Sans', sans-serif">1,400</text>
+          <text x="140" y="252" text-anchor="middle" font-size="12" fill="#2c3a47" font-weight="600" font-family="'Google Sans', sans-serif">SEED-DV</text>
+
+          <!-- 2. fMRI-FCVID: 1.67h (41.75px), 400 clips (10px) -->
+          <rect x="234" y="188.25" width="38" height="41.75" rx="4" fill="#8ecae6"/>
+          <rect x="276" y="220" width="38" height="10" rx="3" fill="#2166a5"/>
+          <text x="253" y="182" text-anchor="middle" font-size="10.5" fill="#4b5c6b" font-family="'Noto Sans', sans-serif">1.67h</text>
+          <text x="295" y="214" text-anchor="middle" font-size="10.5" fill="#174f80" font-weight="600" font-family="'Noto Sans', sans-serif">400</text>
+          <text x="274" y="252" text-anchor="middle" font-size="12" fill="#2c3a47" font-weight="600" font-family="'Google Sans', sans-serif">fMRI-FCVID</text>
+
+          <!-- 3. fMRI-WebVid: 3.11h (77.75px), 1200 clips (30px) -->
+          <rect x="368" y="152.25" width="38" height="77.75" rx="4" fill="#8ecae6"/>
+          <rect x="410" y="200" width="38" height="30" rx="4" fill="#2166a5"/>
+          <text x="387" y="146" text-anchor="middle" font-size="10.5" fill="#4b5c6b" font-family="'Noto Sans', sans-serif">3.11h</text>
+          <text x="429" y="194" text-anchor="middle" font-size="10.5" fill="#174f80" font-weight="600" font-family="'Noto Sans', sans-serif">1,200</text>
+          <text x="408" y="252" text-anchor="middle" font-size="12" fill="#2c3a47" font-weight="600" font-family="'Google Sans', sans-serif">fMRI-WebVid</text>
+
+          <!-- 4. Wen: 3.07h (76.75px), 972 clips (24.3px) -->
+          <rect x="502" y="153.25" width="38" height="76.75" rx="4" fill="#8ecae6"/>
+          <rect x="544" y="205.7" width="38" height="24.3" rx="4" fill="#2166a5"/>
+          <text x="521" y="147" text-anchor="middle" font-size="10.5" fill="#4b5c6b" font-family="'Noto Sans', sans-serif">3.07h</text>
+          <text x="563" y="200" text-anchor="middle" font-size="10.5" fill="#174f80" font-weight="600" font-family="'Noto Sans', sans-serif">972</text>
+          <text x="542" y="252" text-anchor="middle" font-size="12" fill="#2c3a47" font-weight="600" font-family="'Google Sans', sans-serif">Wen</text>
+
+          <!-- 5. CineBrain: 6.0h (150px), 5400 clips (135px) -->
+          <rect x="636" y="80" width="38" height="150" rx="4" fill="#8ecae6"/>
+          <rect x="678" y="95" width="38" height="135" rx="4" fill="#2166a5"/>
+          <text x="655" y="73" text-anchor="middle" font-size="10.5" fill="#4b5c6b" font-family="'Noto Sans', sans-serif">6.0h</text>
+          <text x="697" y="88" text-anchor="middle" font-size="10.5" fill="#174f80" font-weight="600" font-family="'Noto Sans', sans-serif">5,400</text>
+          <text x="676" y="252" text-anchor="middle" font-size="12" fill="#2c3a47" font-weight="600" font-family="'Google Sans', sans-serif">CineBrain</text>
+
+          <!-- 6. MundiNeuro (Ours): 8.0h (200px), 7200 clips (180px) -->
+          <rect x="774" y="30" width="38" height="200" rx="4" fill="#148a8a"/>
+          <rect x="816" y="50" width="38" height="180" rx="4" fill="#174f80"/>
+          <text x="793" y="24" text-anchor="middle" font-size="11" fill="#0e6b6b" font-weight="800" font-family="'Google Sans', sans-serif">8.0h</text>
+          <text x="835" y="44" text-anchor="middle" font-size="11" fill="#174f80" font-weight="800" font-family="'Google Sans', sans-serif">7,200</text>
+          <text x="814" y="252" text-anchor="middle" font-size="12.5" fill="#174f80" font-weight="800" font-family="'Google Sans', sans-serif">MundiNeuro (Ours)</text>
+        </svg>
+      </div>
+
+      <!-- Table S1: Dataset Scale Comparison -->
+      <div class="table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th>Dataset</th>
+              <th>Audio</th>
+              <th>Video</th>
+              <th>Domain</th>
+              <th>Participants</th>
+              <th>Gender (M/F)</th>
+              <th>Duration / Subj.</th>
+              <th>Unique Clips</th>
+              <th>EEG</th>
+              <th>fMRI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="left-cell">SEED-DV (Liu et al. 2024)</td>
+              <td><span class="check-no">&cross;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td>Open</td>
+              <td>20</td>
+              <td>10 / 10</td>
+              <td>0.78 h</td>
+              <td>1,400</td>
+              <td><span class="check-yes">&check;</span></td>
+              <td><span class="check-no">&cross;</span></td>
+            </tr>
+            <tr>
+              <td class="left-cell">fMRI-FCVID (Li et al. 2024)</td>
+              <td><span class="check-no">&cross;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td>Open</td>
+              <td>3</td>
+              <td>2 / 1</td>
+              <td>1.67 h</td>
+              <td>400</td>
+              <td><span class="check-no">&cross;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+            </tr>
+            <tr>
+              <td class="left-cell">fMRI-WebVid (Li et al. 2024)</td>
+              <td><span class="check-no">&cross;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td>Open</td>
+              <td>5</td>
+              <td>3 / 2</td>
+              <td>3.11 h</td>
+              <td>1,200</td>
+              <td><span class="check-no">&cross;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+            </tr>
+            <tr>
+              <td class="left-cell">Wen (Wen et al. 2018)</td>
+              <td><span class="check-no">&cross;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td>Open</td>
+              <td>3</td>
+              <td>0 / 3</td>
+              <td>3.07 h</td>
+              <td>972</td>
+              <td><span class="check-no">&cross;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+            </tr>
+            <tr>
+              <td class="left-cell">CineBrain (Gao et al. 2025)</td>
+              <td><span class="check-yes">&check;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td>Close</td>
+              <td>6</td>
+              <td>2 / 4</td>
+              <td>6 h</td>
+              <td>5,400</td>
+              <td><span class="check-yes">&check;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+            </tr>
+            <tr class="highlight-row group-sep">
+              <td class="left-cell"><strong>MundiNeuro (Ours)</strong></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td><strong>Open</strong></td>
+              <td><strong>6</strong></td>
+              <td><strong>3 / 3</strong></td>
+              <td><strong>8 h</strong></td>
+              <td><strong>7,200</strong></td>
+              <td><span class="check-yes">&check;</span></td>
+              <td><span class="check-yes">&check;</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        <strong>Table S1: Comparison of dynamic brain-stimulus datasets.</strong> Duration denotes effective stimulus duration per participant (48 h total across 6 subjects; 57.6 h including fixation intervals), and Clips denotes unique clips presented to each participant (2,400 each from AVSET-10M, AVSET-700K, and SpeakerVid-5M; 6,480 train / 720 test).
+      </p>
+
+      <!-- Interactive Protocol & Neural Detail Tabs (Original Supplementary PDFs) -->
+      <h3 class="section-subtitle" style="text-align:center; margin-top:2.6rem;">Experimental Protocol, Cortical ROIs &amp; Multimodal Annotations</h3>
+      <div class="tab-bar" data-tab-group="dataset-details">
+        <button type="button" class="tab-btn active" data-target="ds-sync">Temporal Synchronization</button>
+        <button type="button" class="tab-btn" data-target="ds-roi">HCP-MMP Cortical ROIs</button>
+        <button type="button" class="tab-btn" data-target="ds-resp">Neural Responses</button>
+        <button type="button" class="tab-btn" data-target="ds-pose">Pose &amp; Text Annotations</button>
+      </div>
+
+      <!-- Tab 1: Temporal Synchronization (Synchronous.pdf) -->
+      <div class="tab-panel active" id="ds-sync" data-tab-content="dataset-details">
+        <figure class="media-figure">
+          <img src="./assets/figures/synchronous.png"
+               alt="Temporal synchronization and clip-level alignment of stimuli, EEG, and fMRI"
+               data-zoom-caption="Figure S1: Temporal synchronization and clip-level alignment (4.0s clip + 0.8s fixation, 4.0s BOLD lag).">
+          <div class="figure-toolbar">
+            <span><strong>Figure S1</strong> &middot; Temporal Synchronization &amp; Clip-Level Alignment</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/synchronous.png" data-caption="Figure S1: Temporal Synchronization and Clip-Level Alignment">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/Synchronous.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Temporal synchronization and clip-level alignment.</strong> Each 4.0-s audiovisual clip (standardized to 960&times;540 @ 30 fps, 48 kHz stereo audio) is followed by a 0.8-s central fixation interval across 72 runs (100 trials/run). 64-channel EEG (1,000 Hz, 0.5&ndash;70 Hz band-pass + 50 Hz notch + MR gradient &amp; ICA BCG removal) yields 64&times;4,000 segments per clip. 3T fMRI (TR = 0.8s, 2-mm isotropic, multiband = 8) is aligned using a 4.0-s hemodynamic BOLD lag (5 TRs), yielding 5&times;18,893 cortical segments per clip.
+        </p>
+      </div>
+
+      <!-- Tab 2: ROI Selection (ROI.pdf) -->
+      <div class="tab-panel" id="ds-roi" data-tab-content="dataset-details">
+        <figure class="media-figure" style="max-width:780px; margin:0 auto;">
+          <img src="./assets/figures/roi.png"
+               alt="Visual, auditory, and audiovisual-integration ROIs selected from the HCP-MMP atlas"
+               data-zoom-caption="Figure S2: Visual (10,657), auditory (4,032), and audiovisual-integration (4,204) ROIs from HCP-MMP.">
+          <div class="figure-toolbar">
+            <span><strong>Figure S2</strong> &middot; HCP-MMP Multimodal Parcellation ROIs (18,893 grayordinates)</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/roi.png" data-caption="Figure S2: Visual, Auditory, and Audiovisual-Integration ROIs from HCP-MMP">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/ROI.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Cortical ROI selection from the Human Connectome Project (HCP-MMP) atlas.</strong> The functional mask comprises three audiovisual groups: <strong>visual regions</strong> (10,657 grayordinates), <strong>auditory regions</strong> (4,032 grayordinates), and <strong>audiovisual-integration regions</strong> (4,204 grayordinates), totaling 18,893 grayordinates used as the fMRI input to MundiFlow.
+        </p>
+      </div>
+
+      <!-- Tab 3: Stimulus-Evoked Neural Responses (Responses.pdf) -->
+      <div class="tab-panel" id="ds-resp" data-tab-content="dataset-details">
+        <figure class="media-figure" style="max-width:720px; margin:0 auto;">
+          <img src="./assets/figures/responses.png"
+               alt="Stimulus-evoked fMRI cortical responses and EEG scalp topographies from Participants 01 and 03"
+               data-zoom-caption="Figure S3: Stimulus-evoked fMRI cortical activations and EEG scalp topographies across participants and stimuli.">
+          <div class="figure-toolbar">
+            <span><strong>Figure S3</strong> &middot; Stimulus-Evoked fMRI &amp; EEG Neural Responses</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/responses.png" data-caption="Figure S3: Stimulus-Evoked fMRI and EEG Neural Responses">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/Responses.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Stimulus-evoked fMRI cortical maps and EEG scalp topographies.</strong> Horizontal comparisons (Stimulus A vs. Stimulus B within Participants 01 and 03) reveal clear stimulus-dependent modulation, while vertical comparisons across participants show shared spatial-temporal patterns alongside individual variability.
+        </p>
+      </div>
+
+      <!-- Tab 4: Pose & Text Annotations (poses.pdf & prompt.pdf) -->
+      <div class="tab-panel" id="ds-pose" data-tab-content="dataset-details">
+        <figure class="media-figure">
+          <img src="./assets/figures/poses.png"
+               alt="Representative audiovisual RGB frames and corresponding pose skeleton sequences extracted by MMPose"
+               data-zoom-caption="Figure S5: Representative RGB frames and frame-wise skeleton sequences extracted by MMPose.">
+          <div class="figure-toolbar">
+            <span><strong>Figure S5</strong> &middot; Frame-Wise Human Pose Sequences Extracted by MMPose</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/poses.png" data-caption="Figure S5: Representative Audiovisual Frames and Extracted MMPose Sequences">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/poses.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+              <a class="pill-link" href="./assets/pdfs/prompt.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-lines"></i> Qwen3-VL Prompt PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Pose &amp; semantic annotations.</strong> Frame-wise human poses are extracted using <strong>MMPose</strong> and rendered as temporally aligned skeleton sequences to provide explicit motion supervision during training, while rich semantic captions are generated for all 7,200 clips using <strong>Qwen3-VL-30B</strong> (see original <a href="./assets/pdfs/prompt.pdf" target="_blank" rel="noopener">Prompt PDF</a>).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MUNDIFLOW FRAMEWORK (Original framework.pdf)
+       ======================================================================= -->
+  <section class="paper-section alt-bg" id="framework">
+    <div class="container">
+      <h2 class="section-title">MundiFlow Framework</h2>
+      <p class="section-lead">
+        A unified brain-conditioned, pose-aware generative framework that fuses synchronous EEG and fMRI signals to jointly reconstruct coherent video and synchronized audio.
+      </p>
+
+      <figure class="media-figure">
+        <img src="./assets/figures/framework.png"
+             alt="Overview of the MundiFlow architecture with Multimodal Neural Representation and Brain-Conditioned OVI Twin-DiT"
+             data-zoom-caption="Figure 3: Overview of MundiFlow — Multimodal Neural Representation & Brain-Conditioned Joint Audio-Visual Diffusion.">
+        <div class="figure-toolbar">
+          <span><strong>Figure 3</strong> &middot; Overview of MundiFlow Architecture</span>
+          <div class="figure-toolbar-actions">
+            <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/framework.png" data-caption="Figure 3: Overview of MundiFlow Architecture">
+              <i class="fas fa-magnifying-glass-plus"></i> Zoom
+            </button>
+            <a class="pill-link" href="./assets/pdfs/framework.pdf" target="_blank" rel="noopener">
+              <i class="fas fa-file-pdf"></i> Original PDF
+            </a>
+          </div>
+        </div>
+      </figure>
+      <p class="figure-caption">
+        <strong>Overview of MundiFlow.</strong> Synchronous EEG and fMRI recordings are encoded into modality-specific neural representations and fused into 256 brain context tokens, while RGB video, pose skeletons, and audio are mapped into frozen Wan VAE and MMAudio VAE latent spaces. A brain-conditioned OVI Twin-DiT decoder (adapted with LoRA, rank = 128) jointly reconstructs synchronized audiovisual streams with shared 3D RoPE pose guidance and auxiliary ImageBind multimodal semantic alignment.
+      </p>
+
+      <div class="module-grid">
+        <div class="module-card">
+          <span class="module-badge">Module 1</span>
+          <h3>Neural-Semantic Alignment Encoder</h3>
+          <p>
+            Modality-specific 12-layer Transformer encoders (32 heads, dim 2,048) with learnable class tokens extract spatially resolved fMRI features and temporally crisp EEG features, combined via a Brain Fusion Projector into 256 brain context tokens. Contrastive alignment bridges neural tokens with four <strong>Frozen ImageBind</strong> semantic targets (<em>Video</em>, <em>Text</em>, <em>Audio</em>, and <em>Motion</em>) while enforcing cross-modal fMRI&harr;EEG consistency.
+          </p>
+        </div>
+        <div class="module-card">
+          <span class="module-badge">Module 2</span>
+          <h3>Pose-Aware Audiovisual Decoder</h3>
+          <p>
+            Built on the coupled <strong>OVI Twin-DiT</strong> backbone, MundiFlow concatenates RGB and MMPose skeleton latents (both encoded by frozen Wan VAE) with <strong>Shared 3D RoPE</strong> spatiotemporal coordinates. Hierarchical cross-attention first conditions both Video-Pose and Audio branches on fused brain context tokens, followed by bidirectional <strong>A&harr;V cross-modal fusion</strong> for synchronized video, pose, and audio generation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       INTERACTIVE AUDIOVISUAL RECONSTRUCTION DEMOS (Supplementary_Demo)
+       ======================================================================= -->
+  <section class="paper-section" id="demos">
+    <div class="container">
+      <h2 class="section-title">Audiovisual Reconstruction Demos</h2>
+      <p class="section-lead">
+        Interactive ground-truth (GT) vs. <strong>MundiFlow</strong> synchronized video-and-audio reconstructions directly from brain activity.
+      </p>
+
+      <div class="demo-banner">
+        <i class="fas fa-volume-high" style="color:var(--blue); margin-right:0.35rem;"></i>
+        <strong>Tip:</strong> All clips contain synchronized audio. Click <strong>Play in Sync</strong> to compare visual motion &amp; timing side-by-side, and use the <strong>GT / Pred</strong> audio toggle on each card to switch which soundtrack you hear without overlapping audio.
+      </div>
+
+      <div class="tab-bar" data-tab-group="video-demos">
+        <button type="button" class="tab-btn active" data-target="demo-mundineuro">
+          <i class="fas fa-globe" style="margin-right:0.35rem;"></i>MundiFlow on MundiNeuro (6 Clips)
+        </button>
+        <button type="button" class="tab-btn" data-target="demo-cinebrain">
+          <i class="fas fa-film" style="margin-right:0.35rem;"></i>MundiFlow on CineBrain (6 Clips)
+        </button>
+      </div>
+
+      <!-- Panel A: MundiFlow on MundiNeuro -->
+      <div class="tab-panel active" id="demo-mundineuro" data-tab-content="video-demos">
+        <div class="demo-grid" id="grid-mundineuro"></div>
+      </div>
+
+      <!-- Panel B: MundiFlow on CineBrain -->
+      <div class="tab-panel" id="demo-cinebrain" data-tab-content="video-demos">
+        <div class="demo-grid" id="grid-cinebrain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MUNDIBENCH QUANTITATIVE & QUALITATIVE RESULTS
+       ======================================================================= -->
+  <section class="paper-section alt-bg" id="results">
+    <div class="container">
+      <h2 class="section-title">MundiBench Evaluation &amp; Results</h2>
+      <p class="section-lead">
+        Comprehensive evaluation across <strong>Video-level</strong>, <strong>Audio-level</strong>, and <strong>Audiovisual Synchronization</strong> metrics on both CineBrain and MundiNeuro.
+      </p>
+
+      <!-- Table 1: Main Quantitative Results -->
+      <h3 class="section-subtitle">Quantitative Comparison (Table 1)</h3>
+      <div class="table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Dataset</th>
+              <th rowspan="2">Setting</th>
+              <th rowspan="2">Methods</th>
+              <th colspan="4">Video-level</th>
+              <th colspan="3">Audio-level</th>
+              <th colspan="2">Audiovisual-level</th>
+            </tr>
+            <tr>
+              <th>2-way&uarr;</th>
+              <th>50-way&uarr;</th>
+              <th>CTC&uarr;</th>
+              <th>SSIM&uarr;</th>
+              <th>LSD&darr;</th>
+              <th>SSIM&uarr;</th>
+              <th>RMSE&darr;</th>
+              <th>A-V Align&uarr;</th>
+              <th>LSE-D&darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- CineBrain: EEG-Only -->
+            <tr>
+              <td rowspan="9" style="font-weight:700; background:#fafcfd;">CineBrain</td>
+              <td rowspan="3"><em>EEG-Only</em></td>
+              <td class="left-cell">EEG2Video</td>
+              <td>0.815</td><td>0.134</td><td>0.707</td><td>0.109</td>
+              <td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td>
+            </tr>
+            <tr>
+              <td class="left-cell">CineSync</td>
+              <td class="second">0.891</td><td class="second">0.304</td><td class="second">0.937</td><td class="second">0.231</td>
+              <td class="second">0.949</td><td class="second">0.777</td><td class="second">0.239</td><td class="second">0.210</td><td class="second">12.35</td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="left-cell"><strong>MundiFlow</strong></td>
+              <td class="best">0.907</td><td class="best">0.306</td><td class="best">0.988</td><td class="best">0.239</td>
+              <td class="best">0.455</td><td class="best">0.871</td><td class="best">0.094</td><td class="best">0.283</td><td class="best">10.72</td>
+            </tr>
+
+            <!-- CineBrain: fMRI-Only -->
+            <tr class="group-sep">
+              <td rowspan="4"><em>fMRI-Only</em></td>
+              <td class="left-cell">GLFA</td>
+              <td>0.847</td><td>0.225</td><td>0.735</td><td>0.123</td>
+              <td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td>
+            </tr>
+            <tr>
+              <td class="left-cell">NeuroClips</td>
+              <td>0.833</td><td>0.142</td><td>0.868</td><td>0.087</td>
+              <td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td>
+            </tr>
+            <tr>
+              <td class="left-cell">CineSync</td>
+              <td class="second">0.893</td><td class="second">0.307</td><td class="second">0.945</td><td class="second">0.240</td>
+              <td class="second">0.951</td><td class="second">0.783</td><td class="second">0.248</td><td class="second">0.225</td><td class="second">12.11</td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="left-cell"><strong>MundiFlow</strong></td>
+              <td class="best">0.906</td><td class="best">0.317</td><td class="best">0.991</td><td class="best">0.243</td>
+              <td class="best">0.452</td><td class="best">0.861</td><td class="best">0.095</td><td class="best">0.311</td><td class="best">9.81</td>
+            </tr>
+
+            <!-- CineBrain: fMRI & EEG -->
+            <tr class="group-sep">
+              <td rowspan="2"><em>fMRI &amp; EEG</em></td>
+              <td class="left-cell">CineSync</td>
+              <td class="second">0.926</td><td class="second">0.336</td><td class="second">0.953</td><td class="best">0.297</td>
+              <td class="second">0.916</td><td class="second">0.819</td><td class="second">0.216</td><td class="second">0.246</td><td class="second">11.98</td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="left-cell"><strong>MundiFlow</strong></td>
+              <td class="best">0.929</td><td class="best">0.347</td><td class="best">0.992</td><td class="second">0.261</td>
+              <td class="best">0.449</td><td class="best">0.878</td><td class="best">0.093</td><td class="best">0.316</td><td class="best">9.80</td>
+            </tr>
+
+            <!-- MundiNeuro: fMRI & EEG -->
+            <tr class="group-sep">
+              <td rowspan="2" style="font-weight:700; background:#eef5fb; color:var(--blue-dark);">MundiNeuro</td>
+              <td rowspan="2"><em>fMRI &amp; EEG</em></td>
+              <td class="left-cell">CineSync</td>
+              <td class="second">0.892</td><td class="second">0.338</td><td class="second">0.975</td><td class="second">0.277</td>
+              <td class="second">1.251</td><td class="second">0.802</td><td class="second">0.274</td><td class="second">0.221</td><td class="second">12.36</td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="left-cell"><strong>MundiFlow</strong></td>
+              <td class="best">0.919</td><td class="best">0.348</td><td class="best">0.988</td><td class="best">0.279</td>
+              <td class="best">0.704</td><td class="best">0.881</td><td class="best">0.165</td><td class="best">0.255</td><td class="best">11.78</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        <strong>Table 1: Audiovisual reconstruction performance on CineBrain and MundiNeuro.</strong> Metrics are averaged across all subjects. <strong>Bold</strong> and <u>underlined</u> values denote the best and second-best results within each setting.
+      </p>
+
+      <!-- Table 2: Ablation Study -->
+      <h3 class="section-subtitle">Ablation Study on MundiNeuro (Table 2)</h3>
+      <div class="table-wrap">
+        <table class="academic-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Methods</th>
+              <th colspan="4">Video-level</th>
+              <th colspan="3">Audio-level</th>
+              <th colspan="2">Audiovisual-level</th>
+            </tr>
+            <tr>
+              <th>2-way&uarr;</th>
+              <th>50-way&uarr;</th>
+              <th>CTC&uarr;</th>
+              <th>SSIM&uarr;</th>
+              <th>LSD&darr;</th>
+              <th>SSIM&uarr;</th>
+              <th>RMSE&darr;</th>
+              <th>A-V Align&uarr;</th>
+              <th>LSE-D&darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td class="left-cell"><strong>MundiFlow (Full)</strong></td>
+              <td class="best">0.919</td><td class="best">0.348</td><td class="best">0.988</td><td class="best">0.279</td>
+              <td class="best">0.704</td><td class="best">0.881</td><td class="best">0.165</td><td class="best">0.255</td><td class="best">11.78</td>
+            </tr>
+            <tr>
+              <td class="left-cell"><em>w/o pose training</em></td>
+              <td>0.903</td><td>0.311</td><td>0.986</td><td>0.256</td>
+              <td>0.709</td><td>0.879</td><td>0.167</td><td>0.219</td><td>12.06</td>
+            </tr>
+            <tr>
+              <td class="left-cell"><em>w/o motion alignment</em></td>
+              <td>0.907</td><td>0.310</td><td>0.977</td><td>0.222</td>
+              <td>0.715</td><td>0.875</td><td>0.171</td><td>0.241</td><td>12.02</td>
+            </tr>
+            <tr>
+              <td class="left-cell"><em>w/o whole semantic alignment</em></td>
+              <td>0.901</td><td>0.307</td><td>0.982</td><td>0.245</td>
+              <td>0.726</td><td>0.854</td><td>0.181</td><td>0.211</td><td>12.62</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        <strong>Table 2: Ablation study of key components in MundiFlow.</strong> Removing motion alignment degrades CTC and SSIM; removing semantic alignment impairs audio fidelity and audiovisual consistency; removing pose-aware training degrades visual structure and A-V correspondence.
+      </p>
+
+      <!-- Qualitative Comparison Gallery (Original PDFs: performance.pdf, addition_results.pdf, cine_results.pdf, ablation.pdf) -->
+      <h3 class="section-subtitle" style="text-align:center; margin-top:2.7rem;">Qualitative Comparisons &amp; Waveform Alignment</h3>
+      <div class="tab-bar" data-tab-group="qualitative-figs">
+        <button type="button" class="tab-btn active" data-target="qual-main">MundiFlow vs. CineSync (Fig. 4)</button>
+        <button type="button" class="tab-btn" data-target="qual-mundi">More MundiNeuro Results (Fig. S6)</button>
+        <button type="button" class="tab-btn" data-target="qual-cine">CineBrain Results (Fig. S7)</button>
+        <button type="button" class="tab-btn" data-target="qual-ablation">Pose Ablation (Fig. S8)</button>
+      </div>
+
+      <!-- Qual Tab 1: performance.pdf -->
+      <div class="tab-panel active" id="qual-main" data-tab-content="qualitative-figs">
+        <figure class="media-figure">
+          <img src="./assets/figures/performance.png"
+               alt="Qualitative comparison of MundiFlow, CineSync, and Ground Truth with audio waveforms"
+               data-zoom-caption="Figure 4: Qualitative comparison of MundiFlow, CineSync, and ground truth (GT).">
+          <div class="figure-toolbar">
+            <span><strong>Figure 4</strong> &middot; Qualitative Comparison: MundiFlow vs. CineSync vs. GT</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/performance.png" data-caption="Figure 4: Qualitative Comparison of MundiFlow, CineSync, and GT">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/performance.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Qualitative comparison of MundiFlow, CineSync, and ground truth (GT).</strong> MundiFlow produces more semantically consistent video reconstructions with clearer visual details and motion dynamics while jointly recovering audio waveforms that better preserve temporal and spectral structure.
+        </p>
+      </div>
+
+      <!-- Qual Tab 2: addition_results.pdf -->
+      <div class="tab-panel" id="qual-mundi" data-tab-content="qualitative-figs">
+        <figure class="media-figure">
+          <img src="./assets/figures/addition_results.png"
+               alt="Additional qualitative reconstruction results of MundiFlow on MundiNeuro"
+               data-zoom-caption="Figure S6: Additional qualitative reconstruction results of MundiFlow on MundiNeuro.">
+          <div class="figure-toolbar">
+            <span><strong>Figure S6</strong> &middot; Additional Reconstructions on MundiNeuro</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/addition_results.png" data-caption="Figure S6: Additional Qualitative Results on MundiNeuro">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/addition_results.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Additional qualitative reconstruction results on MundiNeuro.</strong> Across diverse open-domain scenes (talk shows, news broadcasts, interviews, outdoor street scenes), MundiFlow preserves principal subjects, layout, and stimulus-dependent audio patterns.
+        </p>
+      </div>
+
+      <!-- Qual Tab 3: cine_results.pdf -->
+      <div class="tab-panel" id="qual-cine" data-tab-content="qualitative-figs">
+        <figure class="media-figure">
+          <img src="./assets/figures/cine_results.png"
+               alt="Qualitative reconstruction results of MundiFlow on CineBrain"
+               data-zoom-caption="Figure S7: Qualitative reconstruction results of MundiFlow on CineBrain.">
+          <div class="figure-toolbar">
+            <span><strong>Figure S7</strong> &middot; Qualitative Reconstructions on CineBrain</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/cine_results.png" data-caption="Figure S7: Qualitative Reconstruction Results on CineBrain">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/cine_results.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Qualitative reconstruction results on CineBrain.</strong> Reconstructed frames retain key scene elements and temporal progression from continuous audiovisual movie narratives while recovering corresponding acoustic patterns.
+        </p>
+      </div>
+
+      <!-- Qual Tab 4: ablation.pdf -->
+      <div class="tab-panel" id="qual-ablation" data-tab-content="qualitative-figs">
+        <figure class="media-figure">
+          <img src="./assets/figures/ablation.png"
+               alt="Qualitative ablation of pose-aware training comparing GT, MundiFlow without pose, and full MundiFlow"
+               data-zoom-caption="Figure S8: Qualitative ablation of pose-aware training (GT vs. MundiFlow w/o pose vs. full MundiFlow).">
+          <div class="figure-toolbar">
+            <span><strong>Figure S8</strong> &middot; Qualitative Ablation of Pose-Aware Training</span>
+            <div class="figure-toolbar-actions">
+              <button type="button" class="pill-link zoom-trigger" data-img="./assets/figures/ablation.png" data-caption="Figure S8: Qualitative Ablation of Pose-Aware Training">
+                <i class="fas fa-magnifying-glass-plus"></i> Zoom
+              </button>
+              <a class="pill-link" href="./assets/pdfs/ablation.pdf" target="_blank" rel="noopener">
+                <i class="fas fa-file-pdf"></i> Original PDF
+              </a>
+            </div>
+          </div>
+        </figure>
+        <p class="figure-caption">
+          <strong>Qualitative ablation of pose-aware training.</strong> Evaluated with the same test stimuli and inference seed, the full MundiFlow model better preserves human body structure, articulated motion dynamics, and audiovisual correspondence than the variant without pose-aware training.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       BIBTEX SECTION (Easy to edit once authors/arXiv ID are finalized)
+       ======================================================================= -->
+  <section class="paper-section" id="BibTeX">
+    <div class="container">
+      <h2 class="section-title">BibTeX</h2>
+      <div class="bibtex-box">
+        <button type="button" class="copy-btn" id="copyBibtexBtn">
+          <i class="far fa-copy"></i> Copy
+        </button>
+        <pre><code id="bibtexCode">@article{mundineuro2026,
+  title   = {MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli},
+  author  = {Anonymous Authors},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       FOOTER
+       ======================================================================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-icons">
+        <!-- TODO: Add links once arXiv / GitHub are live -->
+        <a href="" class="is-placeholder" data-link-name="arXiv" title="arXiv"><i class="ai ai-arxiv"></i></a>
+        <a href="" class="is-placeholder" data-link-name="Data" title="Dataset"><i class="fas fa-database"></i></a>
+        <a href="" class="is-placeholder" data-link-name="Code" title="Code"><i class="fab fa-github"></i></a>
+      </div>
+      <!-- TODO: Optionally uncomment contact info after de-anonymization
+      <p>
+        For feedback and questions, please contact <a href="mailto:ycliu24@m.fudan.edu.cn">Yichang Liu</a>.
+      </p>
+      -->
+      <p>
+        This project page is inspired by the academic templates of
+        <a href="https://jianxgao.github.io/CineBrain/" target="_blank" rel="noopener">CineBrain</a>,
+        <a href="https://yichangliu1224.github.io/EEG-Graspbot/" target="_blank" rel="noopener">EEG-Graspbot</a>, and
+        <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies</a>,
+        licensed under <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+      </p>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       IMAGE ZOOM LIGHTBOX & TOAST NOTIFICATION
+       ======================================================================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="lightbox-content">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">&times;</button>
+      <img id="lightboxImg" src="" alt="Enlarged figure">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       INTERACTIVE SCRIPTS (Vanilla JS — Zero External Dependencies)
+       ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Toast Notification Helper
+      // -----------------------------------------------------------------------
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. Mobile Navbar Toggle
+      // -----------------------------------------------------------------------
+      const navBurger = document.getElementById('navBurger');
+      const navLinks = document.getElementById('navLinks');
+      navBurger.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('open');
+        navBurger.setAttribute('aria-expanded', String(isOpen));
+      });
+      navLinks.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          navLinks.classList.remove('open');
+          navBurger.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. Handle Empty Placeholder Links (arXiv / Data / Code) Gracefully
+      //    Once you fill in href="https://...", links open normally automatically!
+      // -----------------------------------------------------------------------
+      document.querySelectorAll('a.is-placeholder').forEach(link => {
+        link.addEventListener('click', (e) => {
+          const href = (link.getAttribute('href') || '').trim();
+          if (!href || href === '#') {
+            e.preventDefault();
+            const label = link.getAttribute('data-link-name') || 'Resource';
+            showToast(label + ' link coming soon.');
+          }
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 4. Tab Switcher (Dataset Details, Demo Datasets, Qualitative Figures)
+      // -----------------------------------------------------------------------
+      document.querySelectorAll('.tab-bar').forEach(bar => {
+        const group = bar.getAttribute('data-tab-group');
+        const buttons = bar.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('[data-tab-content="' + group + '"]');
+
+        buttons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            buttons.forEach(b => b.classList.toggle('active', b === btn));
+            panels.forEach(p => {
+              const isTarget = p.id === targetId;
+              p.classList.toggle('active', isTarget);
+              // Pause videos inside hidden tabs
+              if (!isTarget) {
+                p.querySelectorAll('video').forEach(v => v.pause());
+              }
+            });
+          });
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 5. Render Interactive Synchronized Video Demo Grids (Supplementary_Demo)
+      //    Easy to add/remove clips by editing the arrays below.
+      // -----------------------------------------------------------------------
+      const mundiNeuroDemos = [
+        { id: 'clip9_15',  label: 'MundiNeuro Sample 1', tag: 'Clip 9-15',  gt: './assets/videos/MundiFlow_on_MundiNeuro/gt_clip9_15.mp4',  pred: './assets/videos/MundiFlow_on_MundiNeuro/infer_clip9_15.mp4' },
+        { id: 'clip10_39', label: 'MundiNeuro Sample 2', tag: 'Clip 10-39', gt: './assets/videos/MundiFlow_on_MundiNeuro/gt_clip10_39.mp4', pred: './assets/videos/MundiFlow_on_MundiNeuro/infer_clip10_39.mp4' },
+        { id: 'clip25_40', label: 'MundiNeuro Sample 3', tag: 'Clip 25-40', gt: './assets/videos/MundiFlow_on_MundiNeuro/gt_clip25_40.mp4', pred: './assets/videos/MundiFlow_on_MundiNeuro/infer_clip25_40.mp4' },
+        { id: 'clip50_65', label: 'MundiNeuro Sample 4', tag: 'Clip 50-65', gt: './assets/videos/MundiFlow_on_MundiNeuro/gt_clip50_65.mp4', pred: './assets/videos/MundiFlow_on_MundiNeuro/infer_clip50_65.mp4' },
+        { id: 'clip53_90', label: 'MundiNeuro Sample 5', tag: 'Clip 53-90', gt: './assets/videos/MundiFlow_on_MundiNeuro/gt_clip53_90.mp4', pred: './assets/videos/MundiFlow_on_MundiNeuro/infer_clip53_90.mp4' },
+        { id: 'clip56_35', label: 'MundiNeuro Sample 6', tag: 'Clip 56-35', gt: './assets/videos/MundiFlow_on_MundiNeuro/gt_clip56_35.mp4', pred: './assets/videos/MundiFlow_on_MundiNeuro/infer_clip56_35.mp4' }
+      ];
+
+      const cineBrainDemos = [
+        { id: 'cb_4896', label: 'CineBrain Sample 1', tag: 'Clip 4896', gt: './assets/videos/MundiFlow_on_CineBrain/gt_4896.mp4', pred: './assets/videos/MundiFlow_on_CineBrain/infer_4896.mp4' },
+        { id: 'cb_4952', label: 'CineBrain Sample 2', tag: 'Clip 4952', gt: './assets/videos/MundiFlow_on_CineBrain/gt_4952.mp4', pred: './assets/videos/MundiFlow_on_CineBrain/infer_4952.mp4' },
+        { id: 'cb_5256', label: 'CineBrain Sample 3', tag: 'Clip 5256', gt: './assets/videos/MundiFlow_on_CineBrain/gt_5256.mp4', pred: './assets/videos/MundiFlow_on_CineBrain/infer_5256.mp4' },
+        { id: 'cb_5306', label: 'CineBrain Sample 4', tag: 'Clip 5306', gt: './assets/videos/MundiFlow_on_CineBrain/gt_5306.mp4', pred: './assets/videos/MundiFlow_on_CineBrain/infer_5306.mp4' },
+        { id: 'cb_5309', label: 'CineBrain Sample 5', tag: 'Clip 5309', gt: './assets/videos/MundiFlow_on_CineBrain/gt_5309.mp4', pred: './assets/videos/MundiFlow_on_CineBrain/infer_5309.mp4' },
+        { id: 'cb_5390', label: 'CineBrain Sample 6', tag: 'Clip 5390', gt: './assets/videos/MundiFlow_on_CineBrain/gt_5390.mp4', pred: './assets/videos/MundiFlow_on_CineBrain/infer_5390.mp4' }
+      ];
+
+      function buildDemoGrid(containerId, items) {
+        const container = document.getElementById(containerId);
+        items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'demo-card';
+          card.innerHTML = `
+            <div class="demo-card-header">
+              <div class="demo-clip-title">
+                <span>${item.label}</span>
+                <span class="demo-tag">${item.tag}</span>
+              </div>
+              <div class="demo-controls">
+                <div class="audio-switch" title="Choose active soundtrack during synchronized playback">
+                  <button type="button" data-audio="gt">GT Audio</button>
+                  <button type="button" data-audio="pred" class="active">MundiFlow Audio</button>
+                </div>
+                <button type="button" class="sync-btn">
+                  <i class="fas fa-play"></i> <span>Play in Sync</span>
+                </button>
+              </div>
+            </div>
+            <div class="video-pair">
+              <div class="video-slot" data-role="gt">
+                <div class="video-slot-label">
+                  <span class="badge-gt">Ground Truth (GT)</span>
+                  <span class="audio-indicator"><i class="fas fa-volume-high"></i> Audio</span>
+                </div>
+                <video controls playsinline preload="metadata" src="${item.gt}"></video>
+              </div>
+              <div class="video-slot audio-active" data-role="pred">
+                <div class="video-slot-label">
+                  <span class="badge-pred">MundiFlow (Ours)</span>
+                  <span class="audio-indicator"><i class="fas fa-volume-high"></i> Audio</span>
+                </div>
+                <video controls playsinline preload="metadata" src="${item.pred}"></video>
+              </div>
+            </div>
+          `;
+
+          const gtSlot = card.querySelector('[data-role="gt"]');
+          const predSlot = card.querySelector('[data-role="pred"]');
+          const gtVid = gtSlot.querySelector('video');
+          const predVid = predSlot.querySelector('video');
+          const syncBtn = card.querySelector('.sync-btn');
+          const syncIcon = syncBtn.querySelector('i');
+          const syncLabel = syncBtn.querySelector('span');
+          const audioBtns = card.querySelectorAll('.audio-switch button');
+
+          let activeAudio = 'pred';
+          function applyAudioRouting() {
+            gtVid.muted = (activeAudio !== 'gt');
+            predVid.muted = (activeAudio !== 'pred');
+            gtSlot.classList.toggle('audio-active', activeAudio === 'gt');
+            predSlot.classList.toggle('audio-active', activeAudio === 'pred');
+          }
+          applyAudioRouting();
+
+          audioBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+              activeAudio = btn.getAttribute('data-audio');
+              audioBtns.forEach(b => b.classList.toggle('active', b === btn));
+              applyAudioRouting();
+            });
+          });
+
+          function setSyncState(playing) {
+            syncIcon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+            syncLabel.textContent = playing ? 'Pause' : 'Play in Sync';
+          }
+
+          syncBtn.addEventListener('click', () => {
+            const isPlaying = !gtVid.paused || !predVid.paused;
+            if (isPlaying) {
+              gtVid.pause();
+              predVid.pause();
+              setSyncState(false);
+            } else {
+              // Pause any other currently playing videos on the page
+              document.querySelectorAll('video').forEach(v => {
+                if (v !== gtVid && v !== predVid) v.pause();
+              });
+              applyAudioRouting();
+              if (Math.abs(gtVid.currentTime - predVid.currentTime) > 0.25 || gtVid.ended || predVid.ended) {
+                gtVid.currentTime = 0;
+                predVid.currentTime = 0;
+              }
+              gtVid.play().catch(() => {});
+              predVid.play().catch(() => {});
+              setSyncState(true);
+            }
+          });
+
+          [gtVid, predVid].forEach(v => {
+            v.addEventListener('ended', () => {
+              if (gtVid.paused && predVid.paused) setSyncState(false);
+            });
+            v.addEventListener('pause', () => {
+              if (gtVid.paused && predVid.paused) setSyncState(false);
+            });
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      buildDemoGrid('grid-mundineuro', mundiNeuroDemos);
+      buildDemoGrid('grid-cinebrain', cineBrainDemos);
+
+      // -----------------------------------------------------------------------
+      // 6. Image Lightbox Zoom
+      // -----------------------------------------------------------------------
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      function openLightbox(src, caption) {
+        lightboxImg.src = src;
+        lightboxCaption.textContent = caption || '';
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.media-figure img').forEach(img => {
+        img.addEventListener('click', () => {
+          openLightbox(img.src, img.getAttribute('data-zoom-caption') || img.alt);
+        });
+      });
+
+      document.querySelectorAll('.zoom-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openLightbox(btn.getAttribute('data-img'), btn.getAttribute('data-caption'));
+        });
+      });
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+      });
+
+      // -----------------------------------------------------------------------
+      // 7. Copy BibTeX Button
+      // -----------------------------------------------------------------------
+      const copyBtn = document.getElementById('copyBibtexBtn');
+      const bibtexCode = document.getElementById('bibtexCode');
+      copyBtn.addEventListener('click', () => {
+        const text = bibtexCode.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('BibTeX copied to clipboard!');
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('BibTeX copied to clipboard!');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
