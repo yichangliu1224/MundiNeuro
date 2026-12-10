@@ -1,0 +1,28 @@
+# Python / PyTorch
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Experiment logs & checkpoints
+checkpoints/
+outputs/
+logs/
+wandb/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+
+# Data & media
+data/
+datasets/
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
