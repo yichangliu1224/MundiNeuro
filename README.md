@@ -1,13 +1,17 @@
-# MundiNeuro Project Page
+# MundiNeuro Project Page (`gh-pages` branch)
 
-Static academic project page for **MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli**.
+This folder tracks the **`gh-pages`** branch of [`yichangliu1224/MundiNeuro`](https://github.com/yichangliu1224/MundiNeuro) and publishes directly to:
+
+**https://yichangliu1224.github.io/MundiNeuro/**
+
+The **`main`** branch of the same repository is kept clean for releasing the paper's code and checkpoints.
 
 ## Directory Structure
 
 ```text
 MundiNeuro_Website/
 ├── index.html                        # Single editable HTML file (HTML + CSS + JS)
-├── README.md                         # Editing & deployment instructions
+├── README.md                         # Editing & update instructions
 └── assets/
     ├── figures/                      # High-res PNGs rendered from original standalone PDFs
     ├── pdfs/                         # Original standalone vector PDF figures
@@ -16,34 +20,14 @@ MundiNeuro_Website/
         └── MundiFlow_on_CineBrain/   # 6 paired GT & MundiFlow MP4 demos (with audio)
 ```
 
-## Quick Editing Checklist (`index.html`)
+## Quick Editing & Publishing (`gh-pages`)
 
-Search for `TODO` in `index.html` to update:
-1. **Venue Badge**: Replace the badge text when accepted (e.g., `AAAI 2027`).
-2. **Authors & Affiliations**: Uncomment and edit the author template block once de-anonymized.
-3. **Links (`arXiv`, `Data`, `Code`)**: Paste URLs into `href=""` on the three CTA buttons (and footer icons).
-4. **BibTeX**: Update author names, venue, and arXiv ID inside `#bibtexCode`.
-
-## Local Preview
-
-```bash
-cd /Users/charley_cc/Documents/AAAI27/MundiNeuro_Website
-python3 -m http.server 8000
-# Open http://localhost:8000 in your browser
-```
-
-## Deploy to `https://yichangliu1224.github.io/MundiNeuro/`
-
-1. Create a new **public** GitHub repository named `MundiNeuro` under account `yichangliu1224`.
-2. Push this folder to the repository:
+1. Edit `index.html` (search `TODO` for venue badge, authors, arXiv/Data/Code links, and BibTeX).
+2. Push updates to `gh-pages`:
    ```bash
    cd /Users/charley_cc/Documents/AAAI27/MundiNeuro_Website
-   git init
    git add .
-   git commit -m "Initial MundiNeuro project page"
-   git branch -M main
-   git remote add origin https://github.com/yichangliu1224/MundiNeuro.git
-   git push -u origin main
+   git commit -m "Update MundiNeuro project page"
+   git push
    ```
-3. In GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `/ (root)` → Save**.
-4. Wait 1–2 minutes, then visit `https://yichangliu1224.github.io/MundiNeuro/`.
+3. GitHub Pages automatically rebuilds `https://yichangliu1224.github.io/MundiNeuro/` within ~30 seconds.
