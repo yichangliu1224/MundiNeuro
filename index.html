@@ -1228,35 +1228,27 @@
     <div class="container">
       <div class="publication-header">
 
-        <!-- TODO: Replace with conference badge once published (e.g., AAAI 2027) -->
         <div class="venue-badge">
           <i class="fas fa-brain"></i>
-          <span>Open-Domain Audiovisual Brain Decoding &middot; Synchronous EEG-fMRI</span>
+          <span>AAAI 2027 &middot; Open-Domain Audiovisual Brain Decoding</span>
         </div>
 
         <h1 class="publication-title">
           <span class="title-brand">MundiNeuro</span>: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli
         </h1>
 
-        <!-- ===================================================================
-             AUTHORS & AFFILIATIONS
-             Currently set to Anonymous Submission (matching OpenReview PDF).
-             When ready to de-anonymize, replace the block below with your authors.
-             =================================================================== -->
         <div class="publication-authors">
-          <span class="author-block">Anonymous Submission</span>
-          <!-- Example author template (uncomment & edit when ready):
           <span class="author-block"><a href="https://yichangliu1224.github.io/" target="_blank" rel="noopener">Yichang Liu</a><sup>1</sup>,</span>
-          <span class="author-block"><a href="#">Author Two</a><sup>1</sup>,</span>
-          <span class="author-block"><a href="#">Author Three</a><sup>1,2,&dagger;</sup></span>
-          -->
+          <span class="author-block">Jianxiong Gao<sup>1,*</sup>,</span>
+          <span class="author-block">Shufeng Nan<sup>1</sup>,</span>
+          <span class="author-block">Shouyan Wang<sup>1,*</sup>,</span>
+          <span class="author-block">Yanwei Fu<sup>1,2</sup></span>
         </div>
-        <!-- Example affiliation template (uncomment & edit when ready):
         <div class="publication-affiliations">
           <span class="author-block"><sup>1</sup>Fudan University</span> &nbsp;&middot;&nbsp;
           <span class="author-block"><sup>2</sup>Shanghai Innovation Institute</span>
+          <div style="font-size:0.84rem; margin-top:0.2rem;"><sup>*</sup>Corresponding authors</div>
         </div>
-        -->
 
         <!-- ===================================================================
              THREE ACTION BUTTONS: arXiv, Data, Code
@@ -1377,7 +1369,7 @@
         </div>
         <div class="contrib-card">
           <h3><i class="fas fa-chart-bar"></i> MundiBench Benchmark</h3>
-          <p>Unified evaluation suite covering video-level (2-way, 50-way, CTC, SSIM), audio-level (LSD, Mel-SSIM, RMSE), and audiovisual synchronization metrics (A-V Align, LSE-D).</p>
+          <p>Unified evaluation suite covering video-level (2-way, 50-way, CTC, SSIM), audio-level (LSD, RMSE), audiovisual-level (A-V Align, R@5-ref), and motion-level (EPE) metrics.</p>
         </div>
       </div>
     </div>
@@ -1771,7 +1763,7 @@
     <div class="container">
       <h2 class="section-title">MundiBench Evaluation &amp; Results</h2>
       <p class="section-lead">
-        Comprehensive evaluation across <strong>Video-level</strong>, <strong>Audio-level</strong>, and <strong>Audiovisual Synchronization</strong> metrics on both CineBrain and MundiNeuro.
+        Comprehensive evaluation across <strong>Video-level</strong>, <strong>Audio-level</strong>, <strong>Audiovisual-level</strong>, and <strong>Motion</strong> metrics on both CineBrain and MundiNeuro.
       </p>
 
       <!-- Table 1: Main Quantitative Results -->
@@ -1784,8 +1776,9 @@
               <th rowspan="2">Setting</th>
               <th rowspan="2">Methods</th>
               <th colspan="4">Video-level</th>
-              <th colspan="3">Audio-level</th>
+              <th colspan="2">Audio-level</th>
               <th colspan="2">Audiovisual-level</th>
+              <th colspan="1">Motion</th>
             </tr>
             <tr>
               <th>2-way&uarr;</th>
@@ -1793,10 +1786,10 @@
               <th>CTC&uarr;</th>
               <th>SSIM&uarr;</th>
               <th>LSD&darr;</th>
-              <th>SSIM&uarr;</th>
               <th>RMSE&darr;</th>
               <th>A-V Align&uarr;</th>
-              <th>LSE-D&darr;</th>
+              <th>R@5-ref (%)&uarr;</th>
+              <th>EPE&darr;</th>
             </tr>
           </thead>
           <tbody>
@@ -1805,54 +1798,54 @@
               <td rowspan="9" style="font-weight:700; background:#fafcfd;">CineBrain</td>
               <td rowspan="3"><em>EEG-Only</em></td>
               <td class="left-cell">EEG2Video</td>
-              <td>0.815</td><td>0.134</td><td>0.707</td><td>0.109</td>
+              <td>0.786</td><td>0.162</td><td>0.707</td><td>0.109</td>
               <td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td>
             </tr>
             <tr>
               <td class="left-cell">CineSync</td>
               <td class="second">0.891</td><td class="second">0.304</td><td class="second">0.937</td><td class="second">0.231</td>
-              <td class="second">0.949</td><td class="second">0.777</td><td class="second">0.239</td><td class="second">0.210</td><td class="second">12.35</td>
+              <td class="second">0.949</td><td class="second">0.239</td><td class="second">0.171</td><td class="second">0.96</td><td class="second">2.22</td>
             </tr>
             <tr class="highlight-row">
               <td class="left-cell"><strong>MundiFlow</strong></td>
-              <td class="best">0.907</td><td class="best">0.306</td><td class="best">0.988</td><td class="best">0.239</td>
-              <td class="best">0.455</td><td class="best">0.871</td><td class="best">0.094</td><td class="best">0.283</td><td class="best">10.72</td>
+              <td class="best">0.917</td><td class="best">0.306</td><td class="best">0.988</td><td class="best">0.239</td>
+              <td class="best">0.675</td><td class="best">0.163</td><td class="best">0.235</td><td class="best">1.08</td><td class="best">2.01</td>
             </tr>
 
             <!-- CineBrain: fMRI-Only -->
             <tr class="group-sep">
               <td rowspan="4"><em>fMRI-Only</em></td>
               <td class="left-cell">GLFA</td>
-              <td>0.847</td><td>0.225</td><td>0.735</td><td>0.123</td>
+              <td>0.801</td><td>0.167</td><td>0.735</td><td>0.123</td>
               <td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td>
             </tr>
             <tr>
               <td class="left-cell">NeuroClips</td>
-              <td>0.833</td><td>0.142</td><td>0.868</td><td>0.087</td>
+              <td>0.816</td><td>0.183</td><td>0.868</td><td>0.087</td>
               <td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td>
             </tr>
             <tr>
               <td class="left-cell">CineSync</td>
               <td class="second">0.893</td><td class="second">0.307</td><td class="second">0.945</td><td class="second">0.240</td>
-              <td class="second">0.951</td><td class="second">0.783</td><td class="second">0.248</td><td class="second">0.225</td><td class="second">12.11</td>
+              <td class="second">0.951</td><td class="second">0.248</td><td class="second">0.179</td><td class="second">0.97</td><td class="second">2.19</td>
             </tr>
             <tr class="highlight-row">
               <td class="left-cell"><strong>MundiFlow</strong></td>
-              <td class="best">0.906</td><td class="best">0.317</td><td class="best">0.991</td><td class="best">0.243</td>
-              <td class="best">0.452</td><td class="best">0.861</td><td class="best">0.095</td><td class="best">0.311</td><td class="best">9.81</td>
+              <td class="best">0.916</td><td class="best">0.317</td><td class="best">0.991</td><td class="best">0.243</td>
+              <td class="best">0.672</td><td class="best">0.168</td><td class="best">0.237</td><td class="best">1.11</td><td class="best">1.97</td>
             </tr>
 
             <!-- CineBrain: fMRI & EEG -->
             <tr class="group-sep">
               <td rowspan="2"><em>fMRI &amp; EEG</em></td>
               <td class="left-cell">CineSync</td>
-              <td class="second">0.926</td><td class="second">0.336</td><td class="second">0.953</td><td class="best">0.297</td>
-              <td class="second">0.916</td><td class="second">0.819</td><td class="second">0.216</td><td class="second">0.246</td><td class="second">11.98</td>
+              <td class="second">0.926</td><td class="best">0.336</td><td class="second">0.953</td><td class="best">0.297</td>
+              <td class="second">0.916</td><td class="second">0.216</td><td class="second">0.181</td><td class="second">0.99</td><td class="second">1.92</td>
             </tr>
             <tr class="highlight-row">
               <td class="left-cell"><strong>MundiFlow</strong></td>
-              <td class="best">0.929</td><td class="best">0.347</td><td class="best">0.992</td><td class="second">0.261</td>
-              <td class="best">0.449</td><td class="best">0.878</td><td class="best">0.093</td><td class="best">0.316</td><td class="best">9.80</td>
+              <td class="best">0.929</td><td class="second">0.319</td><td class="best">0.988</td><td class="second">0.248</td>
+              <td class="best">0.665</td><td class="best">0.155</td><td class="best">0.248</td><td class="best">1.12</td><td class="best">1.90</td>
             </tr>
 
             <!-- MundiNeuro: fMRI & EEG -->
@@ -1860,13 +1853,13 @@
               <td rowspan="2" style="font-weight:700; background:#eef5fb; color:var(--blue-dark);">MundiNeuro</td>
               <td rowspan="2"><em>fMRI &amp; EEG</em></td>
               <td class="left-cell">CineSync</td>
-              <td class="second">0.892</td><td class="second">0.338</td><td class="second">0.975</td><td class="second">0.277</td>
-              <td class="second">1.251</td><td class="second">0.802</td><td class="second">0.274</td><td class="second">0.221</td><td class="second">12.36</td>
+              <td class="second">0.912</td><td class="second">0.326</td><td class="second">0.991</td><td class="second">0.207</td>
+              <td class="second">0.733</td><td class="second">0.176</td><td class="second">0.105</td><td class="second">1.14</td><td class="second">1.43</td>
             </tr>
             <tr class="highlight-row">
               <td class="left-cell"><strong>MundiFlow</strong></td>
-              <td class="best">0.919</td><td class="best">0.348</td><td class="best">0.988</td><td class="best">0.279</td>
-              <td class="best">0.704</td><td class="best">0.881</td><td class="best">0.165</td><td class="best">0.255</td><td class="best">11.78</td>
+              <td class="best">0.923</td><td class="best">0.357</td><td class="best">0.992</td><td class="best">0.248</td>
+              <td class="best">0.724</td><td class="best">0.172</td><td class="best">0.192</td><td class="best">1.75</td><td class="best">1.33</td>
             </tr>
           </tbody>
         </table>
@@ -1883,8 +1876,9 @@
             <tr>
               <th rowspan="2">Methods</th>
               <th colspan="4">Video-level</th>
-              <th colspan="3">Audio-level</th>
+              <th colspan="2">Audio-level</th>
               <th colspan="2">Audiovisual-level</th>
+              <th colspan="1">Motion</th>
             </tr>
             <tr>
               <th>2-way&uarr;</th>
@@ -1892,38 +1886,38 @@
               <th>CTC&uarr;</th>
               <th>SSIM&uarr;</th>
               <th>LSD&darr;</th>
-              <th>SSIM&uarr;</th>
               <th>RMSE&darr;</th>
               <th>A-V Align&uarr;</th>
-              <th>LSE-D&darr;</th>
+              <th>R@5-ref (%)&uarr;</th>
+              <th>EPE&darr;</th>
             </tr>
           </thead>
           <tbody>
             <tr class="highlight-row">
               <td class="left-cell"><strong>MundiFlow (Full)</strong></td>
-              <td class="best">0.919</td><td class="best">0.348</td><td class="best">0.988</td><td class="best">0.279</td>
-              <td class="best">0.704</td><td class="best">0.881</td><td class="best">0.165</td><td class="best">0.255</td><td class="best">11.78</td>
+              <td class="best">0.925</td><td class="best">0.374</td><td class="best">0.993</td><td class="best">0.253</td>
+              <td class="best">0.722</td><td class="best">0.172</td><td class="best">0.194</td><td class="best">1.74</td><td class="best">1.27</td>
             </tr>
             <tr>
               <td class="left-cell"><em>w/o pose training</em></td>
-              <td>0.903</td><td>0.311</td><td>0.986</td><td>0.256</td>
-              <td>0.709</td><td>0.879</td><td>0.167</td><td>0.219</td><td>12.06</td>
+              <td>0.916</td><td>0.323</td><td>0.990</td><td>0.234</td>
+              <td>0.725</td><td>0.174</td><td>0.183</td><td>1.32</td><td>1.41</td>
             </tr>
             <tr>
               <td class="left-cell"><em>w/o motion alignment</em></td>
-              <td>0.907</td><td>0.310</td><td>0.977</td><td>0.222</td>
-              <td>0.715</td><td>0.875</td><td>0.171</td><td>0.241</td><td>12.02</td>
+              <td>0.903</td><td>0.305</td><td>0.988</td><td>0.219</td>
+              <td>0.729</td><td>0.173</td><td>0.186</td><td>1.24</td><td>1.85</td>
             </tr>
             <tr>
               <td class="left-cell"><em>w/o whole semantic alignment</em></td>
-              <td>0.901</td><td>0.307</td><td>0.982</td><td>0.245</td>
-              <td>0.726</td><td>0.854</td><td>0.181</td><td>0.211</td><td>12.62</td>
+              <td>0.914</td><td>0.303</td><td>0.991</td><td>0.243</td>
+              <td>0.731</td><td>0.177</td><td>0.165</td><td>1.18</td><td>1.35</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="table-note">
-        <strong>Table 2: Ablation study of key components in MundiFlow.</strong> Removing motion alignment degrades CTC and SSIM; removing semantic alignment impairs audio fidelity and audiovisual consistency; removing pose-aware training degrades visual structure and A-V correspondence.
+        <strong>Table 2: Ablation study of key components in MundiFlow (Subject 03 on MundiNeuro).</strong> Removing motion alignment yields the worst EPE alongside lower SSIM and CTC; removing whole semantic alignment most degrades A-V Align, R@5-ref, and audio fidelity; removing pose-aware training weakens visual structure, motion accuracy, and cross-modal retrieval.
       </p>
 
       <!-- Qualitative Comparison Gallery (Original PDFs: performance.pdf, addition_results.pdf, cine_results.pdf, ablation.pdf) -->
@@ -2039,11 +2033,11 @@
         <button type="button" class="copy-btn" id="copyBibtexBtn">
           <i class="far fa-copy"></i> Copy
         </button>
-        <pre><code id="bibtexCode">@article{mundineuro2026,
-  title   = {MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli},
-  author  = {Anonymous Authors},
-  journal = {arXiv preprint},
-  year    = {2026}
+        <pre><code id="bibtexCode">@inproceedings{liu2027mundineuro,
+  title     = {MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli},
+  author    = {Liu, Yichang and Gao, Jianxiong and Nan, Shufeng and Wang, Shouyan and Fu, Yanwei},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2027}
 }</code></pre>
       </div>
     </div>
@@ -2060,11 +2054,9 @@
         <a href="" class="is-placeholder" data-link-name="Data" title="Dataset"><i class="fas fa-database"></i></a>
         <a href="" class="is-placeholder" data-link-name="Code" title="Code"><i class="fab fa-github"></i></a>
       </div>
-      <!-- TODO: Optionally uncomment contact info after de-anonymization
       <p>
         For feedback and questions, please contact <a href="mailto:ycliu24@m.fudan.edu.cn">Yichang Liu</a>.
       </p>
-      -->
       <p>
         This project page is inspired by the academic templates of
         <a href="https://jianxgao.github.io/CineBrain/" target="_blank" rel="noopener">CineBrain</a>,
