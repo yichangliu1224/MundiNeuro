@@ -338,7 +338,7 @@
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      padding: 1.05rem 1rem;
+      padding: 1.05rem 0.65rem;
       text-align: center;
       box-shadow: var(--shadow-sm);
     }
@@ -363,8 +363,10 @@
     }
 
     .stat-sub {
-      margin-top: 0.12rem;
-      font-size: 0.76rem;
+      margin-top: 0.14rem;
+      font-size: 0.68rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
       color: var(--muted);
     }
 
@@ -1173,6 +1175,9 @@
         flex-direction: column;
         align-items: flex-start;
       }
+      .stat-sub {
+        white-space: normal;
+      }
     }
   </style>
 </head>
@@ -1200,8 +1205,7 @@
           </svg>
           <span>MundiNeuro</span>
         </a>
-        <!-- TODO: Update homepage link if hosting under another GitHub account -->
-        <a class="nav-home-link" href="https://yichangliu1224.github.io/" title="Author Homepage" target="_blank" rel="noopener">
+        <a class="nav-home-link" href="https://github.com/yichangliu1224" title="Author Homepage" target="_blank" rel="noopener">
           <i class="fas fa-home"></i>
         </a>
       </div>
@@ -1238,11 +1242,11 @@
         </h1>
 
         <div class="publication-authors">
-          <span class="author-block"><a href="https://yichangliu1224.github.io/" target="_blank" rel="noopener">Yichang Liu</a><sup>1</sup>,</span>
-          <span class="author-block">Jianxiong Gao<sup>1,*</sup>,</span>
+          <span class="author-block"><a href="https://github.com/yichangliu1224" target="_blank" rel="noopener">Yichang Liu</a><sup>1</sup>,</span>
+          <span class="author-block"><a href="https://jianxgao.github.io" target="_blank" rel="noopener">Jianxiong Gao</a><sup>1,*</sup>,</span>
           <span class="author-block">Shufeng Nan<sup>1</sup>,</span>
           <span class="author-block">Shouyan Wang<sup>1,*</sup>,</span>
-          <span class="author-block">Yanwei Fu<sup>1,2</sup></span>
+          <span class="author-block"><a href="https://yanweifu.github.io" target="_blank" rel="noopener">Yanwei Fu</a><sup>1,2</sup></span>
         </div>
         <div class="publication-affiliations">
           <span class="author-block"><sup>1</sup>Fudan University</span> &nbsp;&middot;&nbsp;
@@ -1347,10 +1351,10 @@
       <h2 class="section-title">Abstract</h2>
       <div class="prose">
         <p>
-          Human perception integrates complementary information from multiple sensory modalities, particularly vision and audition, to construct coherent representations of the real world. Brain decoding offers a powerful means of investigating how such perceptual experiences are represented in neural activity; however, existing approaches primarily reconstruct individual sensory modalities in isolation, limiting the study of integrated audiovisual perception under naturalistic conditions. A major challenge toward joint audiovisual brain decoding is the lack of large-scale neural datasets capturing diverse and naturalistic audiovisual experiences.
+          Human perception integrates complementary information from multiple sensory modalities, particularly vision and audition, to construct coherent representations of the real world. Brain decoding probes how neural activity encodes sensory experience, yet existing methods reconstruct modalities in isolation, limiting the study of naturalistic audiovisual perception. A major challenge in joint audiovisual brain decoding is the lack of large-scale neural datasets capturing diverse and naturalistic audiovisual experiences.
         </p>
         <p>
-          To address this challenge, we introduce <strong>MundiNeuro</strong>, a large-scale open-domain audiovisual brain dataset collected with synchronized EEG and fMRI recordings. MundiNeuro contains 7,200 independent four-second audiovisual clips presented to six participants, resulting in 43,200 clip-level EEG trials and 216,000 clip-aligned fMRI volumes. Based on MundiNeuro, we formulate the <strong>joint audiovisual brain decoding</strong> task and propose <strong>MundiFlow</strong>, a brain-conditioned pose-aware reconstruction framework that integrates complementary temporal and spatial information from EEG and fMRI for audiovisual reconstruction. MundiFlow aligns neural representations with audiovisual semantic representations in a shared latent space and introduces a motion-aware generation strategy to better capture dynamic visual experiences. Furthermore, we establish <strong>MundiBench</strong>, a unified benchmark for evaluating visual reconstruction, auditory reconstruction, and audiovisual synchronization. Experiments demonstrate that MundiFlow achieves strong performance across multiple evaluation dimensions, advancing multimodal brain decoding toward naturalistic perceptual experiences. We will release our dataset and models.
+          To address this challenge, we introduce <strong>MundiNeuro</strong>, a large-scale open-domain audiovisual brain dataset collected with synchronized EEG and fMRI recordings. MundiNeuro contains 7,200 independent four-second audiovisual clips presented to six participants, resulting in 43,200 clip-level EEG trials and 216,000 clip-aligned fMRI volumes. Based on MundiNeuro, we formulate the <strong>joint audiovisual brain decoding</strong> task and propose <strong>MundiFlow</strong>, a brain-conditioned, pose-aware framework integrating complementary temporal EEG and spatial fMRI cues. It aligns neural representations with audiovisual semantics in a shared latent space and applies motion-aware generation to capture visual dynamics. Furthermore, we establish <strong>MundiBench</strong>, a unified benchmark for evaluating visual and auditory reconstruction as well as audiovisual synchronization. Experiments show that MundiFlow achieves strong performance across multiple dimensions, advancing multimodal brain decoding toward naturalistic perceptual experiences.
         </p>
       </div>
 
@@ -2033,11 +2037,9 @@
         <button type="button" class="copy-btn" id="copyBibtexBtn">
           <i class="far fa-copy"></i> Copy
         </button>
-        <pre><code id="bibtexCode">@inproceedings{liu2027mundineuro,
-  title     = {MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli},
-  author    = {Liu, Yichang and Gao, Jianxiong and Nan, Shufeng and Wang, Shouyan and Fu, Yanwei},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
-  year      = {2027}
+        <pre><code id="bibtexCode">@misc{mundineuro,
+  title  = {MundiNeuro: Joint Audiovisual Brain Decoding from Synchronous EEG-fMRI with Open-Domain Naturalistic Stimuli},
+  author = {Liu, Yichang and Gao, Jianxiong and Nan, Shufeng and Wang, Shouyan and Fu, Yanwei}
 }</code></pre>
       </div>
     </div>
